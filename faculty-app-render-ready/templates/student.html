@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% block title %}Student Dashboard &bull; Faculty Portal{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <span class="eyebrow">Student Hub</span>
+    <h2>{{ greeting }}, {{ session.name }}</h2>
+    <p class="page-sub">Check live faculty presence, today's lectures, notices, and leave updates.</p>
+  </div>
+  <div class="header-actions">
+    <span class="date-chip"><span class="live-dot"></span> {{ today_pretty }}</span>
+    <a class="btn" href="{{ url_for('timetable') }}">Full Weekly Timetable</a>
+  </div>
+</div>
+
+<div class="stats">
+  <div class="card"><b>{{ status_counts['Available'] }}</b> Faculty Available</div>
+  <div class="card"><b>{{ status_counts['Busy'] }}</b> Faculty Busy</div>
+  <div class="card"><b>{{ todays_lectures|length }}</b> Lectures Today ({{ today_weekday }})</div>
+  <div class="card"><b>{{ upcoming_events|length }}</b> Upcoming Events</div>
+</div>
+
+<section class="card">
+  <div class="section-head">
+    <h3>Live Faculty Availability</h3>
+    <div class="filter-pills" id="faculty-status-filters" style="margin:0;">
+      <button type="button" class="pill active" data-status="all">All</button>
+      <button type="button" class="pill" data-status="Available">Available</button>
+      <button type="button" class="pill" data-status="Busy">Busy</button>
+      <button type="button" class="pill" data-status="On Leave">On Leave</button>
+    </div>
+  </div>
+  <table id="faculty-availability-table" style="margin-top:12px;">
+    <tr><th>Name</th><th>Department</th><th>Email</th><th>Status</th></tr>
+    {% for f in faculty_list %}
+    <tr data-status="{{ f.status }}">
+      <td><strong>{{ f.name }}</strong></td>
+      <td>{{ f.department }}</td>
+      <td>{{ f.email }}</td>
+      <td><span class="badge {{ f.status|replace(' ','') }}">{{ f.status }}</span></td>
+    </tr>
+    {% endfor %}
+  </table>
+</section>
+
+<section class="card">
+  <div class="section-head">
+    <h3>Lecture Timetable</h3>
+    <a class="link-btn" href="{{ url_for('timetable') }}">Open Weekly Matrix &rarr;</a>
+  </div>
+  <table style="margin-top:12px;">
+    <tr><th>Day</th><th>Time</th><th>Subject</th><th>Faculty</th><th>Room</th></tr>
+    {% for l in lectures %}
+    <tr>
+      <td><strong>{{ l.day }}</strong>{% if l.day == today_weekday %} <span class="today-tag">Today</span>{% endif %}</td>
+      <td>{{ l.start_time }} &ndash; {{ l.end_time }}</td>
+      <td>{{ l.subject }}</td>
+      <td>{{ l.faculty_name }}</td>
+      <td>{{ l.room }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+</section>
+
+{% set leave_action = url_for('student_leave') %}
+{% include "_leave_section.html" %}
+{% include "_upcoming_events.html" %}
+
+<section class="card">
+  <h3>Department Announcements</h3>
+  {% if notices %}
+  <div class="notice-list">
+    {% for n in notices %}
+    <div class="notice-item">
+      <div>
+        <b>{{ n.title }}</b>
+        <p>{{ n.message }}</p>
+        <span class="notice-meta">{{ n.date }} &bull; {{ n.author_name or 'HOD Admin' }}</span>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}<p>No announcements yet.</p>{% endif %}
+</section>
+{% endblock %}

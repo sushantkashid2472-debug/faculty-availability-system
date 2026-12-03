@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block title %}Log in &bull; Faculty Portal{% endblock %}
+{% block content_anon %}
+<div class="auth">
+  <section class="auth-intro">
+    <div class="auth-brand-pill">
+      <span class="dot-badge">F</span>
+      <span>Academic Operations Suite</span>
+    </div>
+    <h1>Know who is in,<br><span>before you walk over.</span></h1>
+    <p>Real-time faculty presence, clash-free weekly timetables, leave approvals, and campus events in one modern workspace.</p>
+    <div class="auth-highlights">
+      <div class="auth-highlight-card">
+        <b>Live Faculty Presence</b>
+        <span>Instant Available, Busy, or On Leave indicators synced with HOD approvals.</span>
+      </div>
+      <div class="auth-highlight-card">
+        <b>Smart Timetable Matrix</b>
+        <span>Full weekly schedule with room clash detection &amp; faculty reschedule requests.</span>
+      </div>
+      <div class="auth-highlight-card">
+        <b>Events &amp; Notices</b>
+        <span>Department seminars, hackathons, one-click RSVPs, and instant alerts.</span>
+      </div>
+    </div>
+    <small>ASM's IBMR &bull; MCA Department</small>
+  </section>
+
+  <section class="auth-panel">
+    <div class="auth-form">
+      <h2>Welcome back</h2>
+      <p class="sub">Sign in with your college credentials to continue.</p>
+
+      <form method="post" id="login-form" novalidate>
+        <label>Email address
+          <input type="email" name="email" value="{{ email_val or '' }}"
+                 class="{{ 'is-invalid' if errors and errors.get('email') else '' }}"
+                 placeholder="name@college.com" maxlength="100" autocomplete="email" required autofocus>
+          <small class="field-error" data-error-for="email">{{ errors.get('email', '') if errors else '' }}</small>
+        </label>
+
+        <div>
+          <div class="label-row">
+            <label for="login-password" style="margin:0;">Password</label>
+            <a class="forgot-link" href="{{ url_for('forgot_password') }}">Forgot password?</a>
+          </div>
+          <div style="margin-top:6px;">
+            <input id="login-password" type="password" name="password"
+                   class="{{ 'is-invalid' if errors and errors.get('password') else '' }}"
+                   style="width:100%;"
+                   placeholder="Enter your password" minlength="6" maxlength="128" autocomplete="current-password" required>
+            <small class="field-error" data-error-for="password">{{ errors.get('password', '') if errors else '' }}</small>
+          </div>
+        </div>
+
+        <button type="submit">Log in to Portal</button>
+      </form>
+
+      <div class="auth-alt-actions">
+        <span>Locked out or forgot credentials?</span>
+        <a class="btn-ghost-link" href="{{ url_for('forgot_password') }}">Reset Password &rarr;</a>
+      </div>
+
+      <div class="demo">
+        <b>Quick Demo Access</b>
+        admin@college.com / admin123<br>
+        sharma@college.com / faculty123<br>
+        student@college.com / student123
+      </div>
+    </div>
+  </section>
+</div>
+{% endblock %}

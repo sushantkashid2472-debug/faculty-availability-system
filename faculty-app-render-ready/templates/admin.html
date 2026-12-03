@@ -1,0 +1,180 @@
+{% extends "base.html" %}
+{% block title %}Admin / HOD Dashboard &bull; Faculty Portal{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <span class="eyebrow">HOD Command Center</span>
+    <h2>{{ greeting }}, {{ session.name }}</h2>
+    <p class="page-sub">Approve leave &amp; reschedule requests, manage faculty presence, and publish notices.</p>
+  </div>
+  <div class="header-actions">
+    <span class="date-chip"><span class="live-dot"></span> {{ today_pretty }}</span>
+    <a class="btn" href="{{ url_for('timetable') }}">Manage Timetable</a>
+  </div>
+</div>
+
+<div class="stats">
+  <div class="card"><b>{{ stats.faculty }}</b> Faculty Members</div>
+  <div class="card"><b>{{ stats.students }}</b> Students Enrolled</div>
+  <div class="card"><b>{{ stats.lectures }}</b> Weekly Lectures</div>
+  <div class="card"><b>{{ stats.pending }}</b> Pending Leaves</div>
+  <div class="card"><b>{{ stats.reschedules }}</b> Pending Reschedules</div>
+  <div class="card"><b>{{ stats.events }}</b> Upcoming Events</div>
+</div>
+
+<section class="card">
+  <h3>Pending Leave Requests</h3>
+  {% if pending %}
+  <table>
+    <tr><th>Name</th><th>Role</th><th>Date</th><th>Day</th><th>Time</th><th>Reason</th><th>Action</th></tr>
+    {% for l in pending %}
+    <tr>
+      <td><strong>{{ l.name }}</strong></td><td>{{ l.role|capitalize }}</td>
+      <td>{{ l.leave_date }}</td><td>{{ l.day }}</td>
+      <td>{{ l.from_time }} &ndash; {{ l.to_time }}</td><td>{{ l.reason }}</td>
+      <td>
+        <form method="post" class="inline">
+          <input name="remark" placeholder="Remark (optional)" maxlength="200">
+          <button type="submit" formaction="{{ url_for('decide_leave', leave_id=l.id, action='approve') }}">Approve</button>
+          <button type="submit" class="danger" formaction="{{ url_for('decide_leave', leave_id=l.id, action='reject') }}">Reject</button>
+        </form>
+      </td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}<p>No pending leave requests right now.</p>{% endif %}
+</section>
+
+{% if reschedule_pending %}
+<section class="card">
+  <h3>Pending Lecture Reschedule Requests</h3>
+  <table>
+    <tr><th>Faculty</th><th>Subject</th><th>Current Slot</th><th>Proposed Slot</th><th>Reason</th><th>Action</th></tr>
+    {% for r in reschedule_pending %}
+    <tr>
+      <td><strong>{{ r.faculty_name }}</strong></td>
+      <td>{{ r.subject }} ({{ r.class_name }})</td>
+      <td>{{ r.old_day }} {{ r.old_start }}–{{ r.old_end }} ({{ r.old_room }})</td>
+      <td>{{ r.new_day }} {{ r.new_time }} {% if r.new_room %}({{ r.new_room }}){% endif %}</td>
+      <td>{{ r.reason }}</td>
+      <td>
+        <form method="post" class="inline">
+          <input name="remark" placeholder="Remark (optional)" maxlength="200">
+          <button type="submit" formaction="{{ url_for('decide_reschedule', req_id=r.id, action='approve') }}">Approve</button>
+          <button type="submit" class="danger" formaction="{{ url_for('decide_reschedule', req_id=r.id, action='reject') }}">Reject</button>
+        </form>
+      </td>
+    </tr>
+    {% endfor %}
+  </table>
+</section>
+{% endif %}
+
+<section class="card">
+  <div class="section-head">
+    <h3>Faculty Directory &amp; Live Presence</h3>
+    <a class="link-btn" href="{{ url_for('timetable') }}">Open Timetable &rarr;</a>
+  </div>
+  <table style="margin-top:12px;">
+    <tr><th>Name</th><th>Email</th><th>Department</th><th>Current Status</th><th>Quick Override</th><th>Remove</th></tr>
+    {% for f in faculty %}
+    <tr>
+      <td><strong>{{ f.name }}</strong></td>
+      <td>{{ f.email }}</td>
+      <td>{{ f.department }}</td>
+      <td><span class="badge {{ f.status|replace(' ','') }}">{{ f.status }}</span></td>
+      <td>
+        <form method="post" action="{{ url_for('admin_update_faculty_status', faculty_id=f.id) }}" class="inline">
+          <select name="status">
+            {% for s in statuses %}
+              <option {{ 'selected' if s == f.status }}>{{ s }}</option>
+            {% endfor %}
+          </select>
+          <button type="submit" class="secondary">Set</button>
+        </form>
+      </td>
+      <td>
+        <form method="post" action="{{ url_for('delete_user', user_id=f.user_id) }}" class="inline">
+          <button type="submit" class="btn-sm danger" onclick="return confirm('Remove {{ f.name }} and their timetable?')">Remove</button>
+        </form>
+      </td>
+    </tr>
+    {% endfor %}
+  </table>
+</section>
+
+<div class="dash-grid">
+  <section class="card">
+    <h3>Add Faculty Member</h3>
+    <form method="post" action="{{ url_for('add_faculty') }}">
+      <label>Full name <input name="name" placeholder="e.g. Prof. Deshmukh" required></label>
+      <label>Email <input type="email" name="email" placeholder="name@college.com" required></label>
+      <label>Temporary password <input type="password" name="password" minlength="6" required></label>
+      <label>Department <input name="department" value="MCA" required></label>
+      <button type="submit">Add Faculty</button>
+    </form>
+  </section>
+
+  <section class="card">
+    <h3>Register Student</h3>
+    <form method="post" action="{{ url_for('add_student') }}">
+      <label>Full name <input name="name" placeholder="e.g. Ananya Joshi" required></label>
+      <label>Email <input type="email" name="email" placeholder="student@college.com" required></label>
+      <label class="full-span">Temporary password <input type="password" name="password" minlength="6" required></label>
+      <button type="submit">Add Student</button>
+    </form>
+  </section>
+</div>
+
+<div class="dash-grid">
+  <section class="card">
+    <h3>Publish Department Notice</h3>
+    <form method="post" action="{{ url_for('add_announcement') }}">
+      <label class="full-span">Notice title
+        <input name="title" placeholder="e.g. Exam Timetable Released" maxlength="120" required>
+      </label>
+      <label class="full-span">Message
+        <textarea name="message" rows="3" maxlength="500" placeholder="Write the announcement for faculty and students..." required></textarea>
+      </label>
+      <button type="submit">Publish Notice</button>
+    </form>
+  </section>
+
+  <section class="card">
+    <h3>Active Announcements</h3>
+    {% if notices %}
+    <div class="notice-list">
+      {% for n in notices %}
+      <div class="notice-item">
+        <div>
+          <b>{{ n.title }}</b>
+          <p>{{ n.message }}</p>
+          <span class="notice-meta">{{ n.date }} &bull; {{ n.author_name or 'HOD Admin' }}</span>
+        </div>
+        <form method="post" action="{{ url_for('delete_announcement', ann_id=n.id) }}" class="inline">
+          <button type="submit" class="btn-sm danger">Delete</button>
+        </form>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}<p>No announcements published yet.</p>{% endif %}
+  </section>
+</div>
+
+<section class="card">
+  <h3>Recent Leave Decisions</h3>
+  {% if history %}
+  <table>
+    <tr><th>Name</th><th>Role</th><th>Date</th><th>Time</th><th>Status</th><th>Remark</th></tr>
+    {% for l in history %}
+    <tr><td>{{ l.name }}</td><td>{{ l.role|capitalize }}</td><td>{{ l.leave_date }} ({{ l.day }})</td>
+        <td>{{ l.from_time }} &ndash; {{ l.to_time }}</td>
+        <td><span class="badge {{ l.status }}">{{ l.status }}</span></td>
+        <td>{{ l.hod_remark or '-' }}</td></tr>
+    {% endfor %}
+  </table>
+  {% else %}<p>Nothing decided yet.</p>{% endif %}
+</section>
+
+{% include "_upcoming_events.html" %}
+{% endblock %}

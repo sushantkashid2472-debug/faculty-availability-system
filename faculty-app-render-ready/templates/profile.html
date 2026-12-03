@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Account &amp; Security{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <span class="eyebrow">Account Settings</span>
+    <h2>Profile &amp; Security</h2>
+    <p class="page-sub">Review your portal identity and keep your password up to date.</p>
+  </div>
+  <div class="header-actions">
+    <span class="date-chip"><span class="live-dot"></span> {{ today_pretty }}</span>
+  </div>
+</div>
+
+<div class="dash-grid">
+  <section class="card">
+    <h3>My Identity</h3>
+    <table>
+      <tr><th>Full Name</th><td><strong>{{ user.name }}</strong></td></tr>
+      <tr><th>Email Address</th><td>{{ user.email }}</td></tr>
+      <tr><th>Role</th><td><span class="badge Approved">{{ user.role|capitalize }}</span></td></tr>
+      {% if faculty_profile %}
+      <tr><th>Department</th><td>{{ faculty_profile.department }}</td></tr>
+      <tr><th>Live Status</th><td><span class="badge {{ faculty_profile.status|replace(' ','') }}">{{ faculty_profile.status }}</span></td></tr>
+      {% endif %}
+      <tr><th>Leave Applications</th><td>{{ stats.leaves }}</td></tr>
+      <tr><th>Event Registrations</th><td>{{ stats.rsvps }}</td></tr>
+    </table>
+  </section>
+
+  <section class="card">
+    <h3>Change Password</h3>
+    <form method="post">
+      <label class="full-span">Current password
+        <input type="password" name="current_password" placeholder="Enter current password" required>
+      </label>
+      <label>New password
+        <input type="password" name="new_password" minlength="6" maxlength="128" placeholder="Min 6 characters" required>
+      </label>
+      <label>Confirm new password
+        <input type="password" name="confirm_password" minlength="6" maxlength="128" placeholder="Re-enter new password" required>
+      </label>
+      <button type="submit">Save New Password</button>
+    </form>
+  </section>
+</div>
+{% endblock %}

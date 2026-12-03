@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Faculty &amp; Lecture Portal{% endblock %}</title>
+  <script>
+    (function () {
+      var saved = localStorage.getItem("fp-theme");
+      if (saved === "dark" || saved === "light") {
+        document.documentElement.setAttribute("data-theme", saved);
+      }
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+{% if session.name %}
+  <div class="shell">
+    <aside class="side">
+      <div class="brand">
+        <span class="logo">F</span>
+        <div>
+          <span>Faculty Portal</span>
+          <small>ASM's IBMR &bull; MCA</small>
+        </div>
+      </div>
+
+      <span class="nav-label">Workspace</span>
+      <nav>
+        <a class="{{ 'active' if request.endpoint in ('admin','faculty','student','home') }}" href="{{ url_for('home') }}">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
+          <span>Dashboard</span>
+          {% if session.role == 'admin' and admin_pending_count > 0 %}
+            <span class="nav-badge" title="Pending approvals">{{ admin_pending_count }}</span>
+          {% endif %}
+        </a>
+        <a class="{{ 'active' if request.endpoint == 'timetable' }}" href="{{ url_for('timetable') }}">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><path d="M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01"/></svg>
+          <span>Timetable</span>
+        </a>
+        <a class="{{ 'active' if request.endpoint == 'events' }}" href="{{ url_for('events') }}">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l2.4 7.4h7.6l-6.2 4.5 2.4 7.4-6.2-4.5-6.2 4.5 2.4-7.4-6.2-4.5h7.6z"/></svg>
+          <span>Events Calendar</span>
+        </a>
+        <a class="{{ 'active' if request.endpoint == 'profile' }}" href="{{ url_for('profile') }}">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.6-3.8 5-6 8-6s6.4 2.2 8 6"/></svg>
+          <span>Account &amp; Security</span>
+        </a>
+      </nav>
+
+      <div class="side-tools">
+        <button type="button" class="theme-btn" id="theme-toggle" aria-label="Toggle color theme">
+          <span id="theme-icon">◐</span>
+          <span id="theme-label">Switch Theme</span>
+        </button>
+      </div>
+
+      <div class="me">
+        <span class="avatar">{{ session.name[0] }}</span>
+        <div>
+          <b>{{ session.name }}</b>
+          <small>{{ session.role|capitalize }}</small>
+        </div>
+        <div class="me-actions">
+          <a class="profile-link" href="{{ url_for('profile') }}">Profile</a>
+          <a class="out" href="{{ url_for('logout') }}">Log out</a>
+        </div>
+      </div>
+    </aside>
+
+    <main class="page">
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+          <p class="flash {{ category }}">{{ message }}</p>
+        {% endfor %}
+      {% endwith %}
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+{% else %}
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% for category, message in messages %}
+      <p class="flash toast {{ category }}">{{ message }}</p>
+    {% endfor %}
+  {% endwith %}
+  {% block auth %}{% block content_anon %}{% endblock %}{% endblock %}
+{% endif %}
+<script src="{{ url_for('static', filename='js/main.js') }}" defer></script>
+</body>
+</html>

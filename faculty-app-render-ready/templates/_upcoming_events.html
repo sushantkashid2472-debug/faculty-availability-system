@@ -1,0 +1,25 @@
+<section class="card">
+  <div class="section-head">
+    <h3>Upcoming events &amp; guest lectures</h3>
+    <a class="link-btn" href="{{ url_for('events') }}">Open full calendar &rarr;</a>
+  </div>
+  {% if upcoming_events %}
+  <div class="upcoming-grid">
+    {% for e in upcoming_events %}
+    <article class="event-mini">
+      <div class="event-mini-top">
+        <span class="badge {{ e.category|replace(' ','') }}">{{ e.category }}</span>
+        <small>{{ e.event_date }} &bull; {{ e.start_time }} - {{ e.end_time }}</small>
+      </div>
+      <h4>{{ e.title }}</h4>
+      <p class="event-meta">
+        <span>Venue: {{ e.venue }}</span>
+        {% if e.speaker %}<span>&bull; {{ e.speaker }}</span>{% endif %}
+      </p>
+    </article>
+    {% endfor %}
+  </div>
+  {% else %}
+  <p>No upcoming events scheduled. <a href="{{ url_for('events') }}">View calendar</a></p>
+  {% endif %}
+</section>

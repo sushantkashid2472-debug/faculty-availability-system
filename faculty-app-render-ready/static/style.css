@@ -1,0 +1,6 @@
+/* Main stylesheet importing modular CSS from static/css/ */
+@import url("./css/variables.css");
+@import url("./css/layout.css");
+@import url("./css/auth.css");
+@import url("./css/components.css");
+@import url("./css/events.css");

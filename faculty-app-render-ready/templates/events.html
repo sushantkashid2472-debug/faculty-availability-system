@@ -1,0 +1,132 @@
+{% extends "base.html" %}
+{% block title %}Department Events &amp; Guest Lectures{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <span class="eyebrow">Campus Schedule</span>
+    <h2>Department Event &amp; Guest Lecture Calendar</h2>
+    <p class="page-sub">Discover seminars, guest lectures, hackathons, and placement drives with instant RSVP.</p>
+  </div>
+  <div class="header-actions">
+    <span class="date-chip"><span class="live-dot"></span> {{ today_pretty }}</span>
+  </div>
+</div>
+
+<div class="events-layout">
+  <section class="card calendar-card">
+    <div class="calendar-header">
+      <button type="button" class="cal-nav" id="cal-prev" aria-label="Previous month">&lsaquo;</button>
+      <h3 id="cal-title">Calendar</h3>
+      <button type="button" class="cal-nav" id="cal-next" aria-label="Next month">&rsaquo;</button>
+    </div>
+    <div class="calendar-weekdays">
+      <span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span>
+    </div>
+    <div class="calendar-grid" id="cal-grid"></div>
+    <div class="calendar-footer">
+      <span class="cal-legend"><i class="dot"></i> Event scheduled</span>
+      <button type="button" class="link-reset" id="cal-clear" hidden>Show all dates</button>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="section-head">
+      <h3>Schedule &amp; sessions</h3>
+      <span class="selected-date-label" id="selected-date-label"></span>
+    </div>
+
+    <div class="filter-pills" id="category-filters">
+      <button type="button" class="pill active" data-category="all">All</button>
+      {% for cat in categories %}
+      <button type="button" class="pill" data-category="{{ cat }}">{{ cat }}</button>
+      {% endfor %}
+    </div>
+
+    {% if events %}
+    <div class="event-list" id="event-list">
+      {% for e in events %}
+      <article class="event-card" data-category="{{ e.category }}" data-date="{{ e.event_date }}">
+        <div class="event-date-box">
+          <span class="ev-day">{{ e.event_date[8:10] }}</span>
+          <span class="ev-ym">{{ e.event_date[:7] }}</span>
+        </div>
+        <div class="event-body">
+          <div class="event-top">
+            <span class="badge {{ e.category|replace(' ','') }}">{{ e.category }}</span>
+            {% if e.event_date < today %}
+              <span class="badge Past">Completed</span>
+            {% elif e.event_date == today %}
+              <span class="badge Approved">Today</span>
+            {% endif %}
+          </div>
+          <h4>{{ e.title }}</h4>
+          <p class="event-meta">
+            <strong>{{ e.start_time }} - {{ e.end_time }}</strong> &bull; {{ e.venue }}
+            {% if e.speaker %} &bull; Speaker/Host: {{ e.speaker }}{% endif %}
+          </p>
+          {% if e.description %}
+          <p class="event-desc">{{ e.description }}</p>
+          {% endif %}
+          <div class="event-actions">
+            <form method="post" action="{{ url_for('toggle_rsvp', event_id=e.id) }}" class="inline">
+              <button type="submit" class="{{ 'btn-outline' if e.going else '' }}">
+                {{ 'Going ✓' if e.going else 'Register / Going' }}
+              </button>
+              <span class="rsvp-count">{{ e.rsvp_count }} registered</span>
+            </form>
+            {% if session.role == 'admin' or (session.role == 'faculty' and e.created_by == session.user_id) %}
+            <form method="post" action="{{ url_for('delete_event', event_id=e.id) }}" class="inline">
+              <button type="submit" class="danger">Delete</button>
+            </form>
+            {% endif %}
+          </div>
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+    <p class="empty-filter" id="empty-filter" hidden>No events match the selected date or category.</p>
+    {% else %}
+    <p>No department events scheduled yet.</p>
+    {% endif %}
+  </section>
+</div>
+
+{% if session.role in ('admin', 'faculty') %}
+<section class="card">
+  <h3>Add event or guest lecture</h3>
+  <form method="post" action="{{ url_for('add_event') }}" class="event-form">
+    <label>Event title
+      <input type="text" name="title" placeholder="e.g. Cloud Computing Seminar" maxlength="120" required>
+    </label>
+    <label>Category
+      <select name="category" required>
+        {% for cat in categories %}
+        <option value="{{ cat }}">{{ cat }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label>Date
+      <input type="date" name="event_date" min="{{ today }}" required>
+    </label>
+    <label>Venue / Room
+      <input type="text" name="venue" placeholder="e.g. Seminar Hall A / Lab 2" maxlength="120" required>
+    </label>
+    <label>Start time
+      <input type="time" name="start_time" required>
+    </label>
+    <label>End time
+      <input type="time" name="end_time" required>
+    </label>
+    <label>Speaker / Organizer (optional)
+      <input type="text" name="speaker" placeholder="e.g. Dr. Mehta / Placement Cell" maxlength="120">
+    </label>
+    <label class="full-span">Description (optional)
+      <textarea name="description" rows="2" maxlength="400" placeholder="Topics covered, target class, or instructions"></textarea>
+    </label>
+    <button type="submit">Publish event</button>
+  </form>
+</section>
+{% endif %}
+
+<script id="events-data" type="application/json">{{ events|tojson }}</script>
+{% endblock %}

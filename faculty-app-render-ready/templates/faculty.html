@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+{% block title %}Faculty Dashboard &bull; Faculty Portal{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <span class="eyebrow">Faculty Workspace &bull; {{ me.department }}</span>
+    <h2>{{ greeting }}, {{ session.name }}</h2>
+    <p class="page-sub">Update your real-time availability, manage lectures, and track approvals.</p>
+  </div>
+  <div class="header-actions">
+    <span class="date-chip"><span class="live-dot"></span> {{ today_pretty }}</span>
+    <a class="btn" href="{{ url_for('timetable') }}">Manage &amp; Reschedule</a>
+  </div>
+</div>
+
+<div class="stats">
+  <div class="card"><b>{{ todays_lectures|length }}</b> Lectures Today ({{ today_weekday }})</div>
+  <div class="card"><b>{{ lectures|length }}</b> Total Weekly Lectures</div>
+  <div class="card"><b>{{ leaves|length }}</b> Leave Applications</div>
+  <div class="card"><b>{{ upcoming_events|length }}</b> Upcoming Events</div>
+</div>
+
+<div class="dash-grid">
+  <section class="card">
+    <h3>Live Availability Status</h3>
+    <p style="margin-bottom:14px;">Current status visible to students:
+      <span class="badge {{ me.status|replace(' ','') }}">{{ me.status }}</span>
+    </p>
+    <form method="post" action="{{ url_for('update_status') }}" class="inline">
+      <select name="status">
+        {% for s in ['Available','Busy','On Leave'] %}
+          <option {{ 'selected' if s == me.status }}>{{ s }}</option>
+        {% endfor %}
+      </select>
+      <button type="submit">Update Status</button>
+    </form>
+  </section>
+
+  <section class="card">
+    <h3>Post Quick Notice</h3>
+    <form method="post" action="{{ url_for('add_announcement') }}">
+      <label>Title <input name="title" placeholder="e.g. Lab Session Update" maxlength="120" required></label>
+      <label class="full-span">Message
+        <textarea name="message" rows="2" maxlength="500" placeholder="Share an update with students..." required></textarea>
+      </label>
+      <button type="submit">Post Notice</button>
+    </form>
+  </section>
+</div>
+
+<section class="card">
+  <div class="section-head">
+    <h3>My Weekly Timetable</h3>
+    <a class="link-btn" href="{{ url_for('timetable') }}">Request Reschedule &rarr;</a>
+  </div>
+  {% if lectures %}
+  <table style="margin-top:12px;">
+    <tr><th>Day</th><th>Time</th><th>Subject</th><th>Class</th><th>Room</th></tr>
+    {% for l in lectures %}
+    <tr>
+      <td><strong>{{ l.day }}</strong>{% if l.day == today_weekday %} <span class="today-tag">Today</span>{% endif %}</td>
+      <td>{{ l.start_time }} &ndash; {{ l.end_time }}</td>
+      <td>{{ l.subject }}</td>
+      <td>{{ l.class_name }}</td>
+      <td>{{ l.room }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}<p>No lectures assigned yet. Ask the HOD to add your timetable.</p>{% endif %}
+</section>
+
+{% if reschedules %}
+<section class="card">
+  <h3>My Reschedule Requests</h3>
+  <table>
+    <tr><th>Lecture</th><th>Current</th><th>Proposed</th><th>Status</th><th>HOD Remark</th></tr>
+    {% for r in reschedules %}
+    <tr>
+      <td><strong>{{ r.subject }}</strong></td>
+      <td>{{ r.old_day }} {{ r.old_start }}–{{ r.old_end }}</td>
+      <td>{{ r.new_day }} {{ r.new_time }}</td>
+      <td><span class="badge {{ r.status }}">{{ r.status }}</span></td>
+      <td>{{ r.hod_remark or '-' }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+</section>
+{% endif %}
+
+{% set leave_action = url_for('faculty_leave') %}
+{% include "_leave_section.html" %}
+
+<section class="card">
+  <h3>Department Announcements</h3>
+  {% if notices %}
+  <div class="notice-list">
+    {% for n in notices %}
+    <div class="notice-item">
+      <div>
+        <b>{{ n.title }}</b>
+        <p>{{ n.message }}</p>
+        <span class="notice-meta">{{ n.date }} &bull; {{ n.author_name or 'HOD Admin' }}</span>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}<p>No announcements yet.</p>{% endif %}
+</section>
+
+{% include "_upcoming_events.html" %}
+{% endblock %}
